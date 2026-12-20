@@ -11,6 +11,7 @@ private:
     int nextId = 1;
 
     vector<string> splitString(const string& s, char delimiter);
+    bool isIdTaken(int id) const;
 
 public:
     void addTask(unique_ptr<Task> task);
