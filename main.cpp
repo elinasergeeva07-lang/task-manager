@@ -1,4 +1,5 @@
 #include "TaskManager.h"
+#include "DateHelper.h"
 #include <iostream>
 #include <limits>
 
@@ -44,7 +45,10 @@ int main() {
             if (choice == 1) {
                 string subj, dl;
                 cout << "Предмет: "; getline(cin, subj);
-                cout << "Дедлайн: "; getline(cin, dl);
+                cout << "Дедлайн (можно написать 'завтра', 'через 3 дня', 'через неделю'): "; 
+                getline(cin, dl);
+                dl = parseDeadline(dl);
+                cout << "Дедлайн установлен: " << dl << "\n";
                 manager.addTask(make_unique<StudyTask>(id, title, desc, p, s, subj, dl));
             } else {
                 string proj; int hrs;
