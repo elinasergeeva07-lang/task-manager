@@ -12,6 +12,13 @@ vector<string> TaskManager::splitString(const string& s, char delimiter) {
     return tokens;
 }
 
+bool TaskManager::isIdTaken(int id) const {
+    for (const auto& task : tasks) {
+        if (task->getId() == id) return true;
+    }
+    return false;
+}
+
 void TaskManager::addTask(unique_ptr<Task> task) {
     tasks.push_back(move(task));
 }
@@ -47,6 +54,9 @@ void TaskManager::loadFromFile(const string& filename) {
     ifstream in(filename);
     if (!in) { cout << "Файл не найден, начинаем с пустого списка.\n\n"; return; }
 
+    tasks.clear();
+    nextId = 1;
+
     string line;
     while (getline(in, line)) {
         vector<string> data = splitString(line, '|');
@@ -58,12 +68,17 @@ void TaskManager::loadFromFile(const string& filename) {
         Priority p = strToPriority(stoi(data[4]));
         Status s = strToStatus(stoi(data[5]));
 
+        if (isIdTaken(id)) {
+            id = getNextId();
+        } else {
+            if (id >= nextId) nextId = id + 1;
+        }
+
         if (data[0] == "STUDY" && data.size() >= 8) {
             addTask(make_unique<StudyTask>(id, title, desc, p, s, data[6], data[7]));
         } else if (data[0] == "WORK" && data.size() >= 8) {
             addTask(make_unique<WorkTask>(id, title, desc, p, s, data[6], stoi(data[7])));
         }
-        if (id >= nextId) nextId = id + 1;
     }
     cout << "Задачи загружены из " << filename << "\n\n";
 }
